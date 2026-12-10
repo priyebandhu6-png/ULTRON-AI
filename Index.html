@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRON AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+h1 {
+  color: #ff2525;
+  letter-spacing: 5px;
+  font-size: 34px;
+}
+
+.status {
+  color: #aaa;
+  margin: 15px;
+}
+
+.core {
+  width: 190px;
+  height: 190px;
+  border: 3px solid #ff2020;
+  border-radius: 50%;
+  margin: 35px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #ff2020,
+              inset 0 0 25px #ff2020;
+  animation: pulse 2s infinite;
+}
+
+.core span {
+  color: #ff2929;
+  font-size: 48px;
+  font-weight: bold;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 45px #ff2020,
+                inset 0 0 35px #ff2020;
+  }
+}
+
+input {
+  width: 90%;
+  max-width: 450px;
+  padding: 15px;
+  border: 1px solid #ff2525;
+  border-radius: 10px;
+  background: #171717;
+  color: white;
+  font-size: 16px;
+  margin: 10px;
+}
+
+button {
+  padding: 13px 23px;
+  margin: 7px;
+  border: none;
+  border-radius: 9px;
+  background: #e82020;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #900000;
+}
+
+#output {
+  margin: 25px auto;
+  padding: 15px;
+  max-width: 450px;
+  min-height: 65px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  color: #ddd;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ULTRON</h1>
+<div class="status" id="status">
+SYSTEM ONLINE
+</div>
+
+<div class="core">
+  <span>U</span>
+</div>
+
+<input id="command"
+placeholder="Enter your command...">
+
+<br>
+
+<button onclick="sendCommand()">SEND</button>
+<button onclick="startListening()">🎙 SPEAK</button>
+<button onclick="stopVoice()">STOP VOICE</button>
+
+<div id="output">
+ULTRON is waiting for your command.
+</div>
+
+<script>
+const output = document.getElementById("output");
+const statusText = document.getElementById("status");
+const input = document.getElementById("command");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    output.innerText = text;
+    statusText.innerText = "VOICE NOT SUPPORTED";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const message = new SpeechSynthesisUtterance(text);
+  message.lang = "hi-IN";
+  message.rate = 0.9;
+  message.pitch = 0.75;
+
+  message.onstart = () => {
+    statusText.innerText = "ULTRON SPEAKING";
+  };
+
+  message.onend = () => {
+    statusText.innerText = "SYSTEM ONLINE";
+  };
+
+  window.speechSynthesis.speak(message);
+  output.innerText = text;
+}
+
+function sendCommand() {
+  const command = input.value.trim().toLowerCase();
+
+  if (!command) return;
+
+  output.innerText = "You: " + input.value;
+
+  let reply = "";
+
+  if (command.includes("hello") ||
+      command.includes("namaste") ||
+      command.includes("hi")) {
+    reply = "Hello Boss. ULTRON system is online.";
+  }
+
+  else if (command.includes("your name") ||
+           command.includes("naam")) {
+    reply = "I am ULTRON, your personal AI assistant.";
+  }
+
+  else if (command.includes("time")) {
+    reply = "Your device time is " +
+      new Date().toLocaleTimeString();
+  }
+
+  else if (command.includes("date")) {
+    reply = "Today's date is " +
+      new Date().toLocaleDateString();
+  }
+
+  else if (command.includes("stop")) {
+    stopVoice();
+    reply = "Voice stopped.";
+  }
+
+  else {
+    reply = "Command received. My AI brain is not connected yet.";
+  }
+
+  speak(reply);
+  input.value = "";
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    output.innerText =
+      "Speech recognition is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusText.innerText = "ULTRON LISTENING";
+  };
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    input.value = text;
+    sendCommand();
+  };
+
+  recognition.onerror = () => {
+    statusText.innerText = "MIC ERROR";
+    output.innerText =
+      "Microphone error. Check browser permission.";
+  };
+
+  recognition.onend = () => {
+    if (statusText.innerText === "ULTRON LISTENING") {
+      statusText.innerText = "SYSTEM ONLINE";
+    }
+  };
+
+  recognition.start();
+}
+
+function stopVoice() {
+  window.speechSynthesis.cancel();
+  statusText.innerText = "SYSTEM ONLINE";
+}
+</script>
+
+</body>
+</html>
